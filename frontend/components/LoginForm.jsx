@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -63,7 +64,8 @@ export default function LoginForm() {
         {loading ? "Ingresando..." : "Ingresar"}
       </button>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <p className="auth-link"><Link href="/registro">Crear cuenta de estudiante</Link></p>
     </form>
   );
 }

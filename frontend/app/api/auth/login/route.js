@@ -1,69 +1,19 @@
 import { NextResponse } from "next/server";
 import { logger } from "../../../../lib/logger";
-
+import { responseWithSession } from "../../../../lib/auth-cookie";
 export async function POST(request) {
   try {
     const { email, password } = await request.json();
-
-    logger.info("Login: iniciando petición hacia el backend");
-
-    const response = await fetch(
-      `${process.env.API_URL}/auth/login`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-        cache: "no-store",
-      }
-    );
-
+    if (!email || !password) return NextResponse.json({ mensaje: "Email y contraseña son obligatorios" }, { status: 400 });
+    if (!process.env.API_URL) throw new Error("Falta configurar API_URL");
+    const response = await fetch(`${process.env.API_URL.replace(/\\/$/, "")}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), cache: "no-store" });
     const data = await response.json();
-
-    logger.info("Login: respuesta del backend", `status ${response.status}`);
-
-    if (!response.ok) {
-      logger.warn("Login: credenciales rechazadas", `status ${response.status}`);
-      return NextResponse.json(
-        {
-          mensaje: data.mensaje || "Error al iniciar sesión",
-        },
-        { status: response.status }
-      );
-    }
-
-    if (!data.token) {
-      throw new Error(
-        "Express respondió correctamente, pero no devolvió un JWT."
-      );
-    }
-
-    const result = NextResponse.json({
-      mensaje: data.mensaje,
-      usuario: data.usuario,
-    });
-
-    result.cookies.set("token", data.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60,
-    });
-
-    logger.info("Login: sesión creada correctamente");
-
-    return result;
-
+    if (!response.ok) return NextResponse.json({ mensaje: data.mensaje || "Error al iniciar sesión" }, { status: response.status });
+    if (!data.token) throw new Error("La API no devolvió un JWT");
+    logger.info("Login: sesión creada");
+    return responseWithSession({ mensaje: data.mensaje, usuario: data.usuario }, data.token);
   } catch (error) {
-    logger.error("Login: error durante el inicio de sesión", error.message);
-
-    return NextResponse.json(
-      {
-        mensaje: "Error durante el inicio de sesión",
-      },
-      { status: 500 }
-    );
+    logger.error("Login: error", error.message);
+    return NextResponse.json({ mensaje: "No se pudo completar el inicio de sesión. Verifica API_URL y la disponibilidad de Render." }, { status: 502 });
   }
 }

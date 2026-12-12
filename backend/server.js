@@ -21,7 +21,7 @@ const origenesPermitidos = (process.env.CORS_ORIGIN || 'http://localhost:5173')
 
 app.use(cors({
     origin: origenesPermitidos,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 

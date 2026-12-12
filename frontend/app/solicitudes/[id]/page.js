@@ -1,6 +1,7 @@
 
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +9,7 @@ async function obtenerSolicitud(id) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
-  if (!token) {
-    return { error: "Debes iniciar sesión.", solicitud: null };
-  }
+  if (!token) redirect("/login");
 
   try {
     const response = await fetch(
@@ -25,11 +24,9 @@ async function obtenerSolicitud(id) {
 
     const data = await response.json();
 
+    if (response.status === 401) redirect("/login");
     if (!response.ok) {
-      return {
-        error: data.mensaje || "No se pudo obtener la solicitud.",
-        solicitud: null,
-      };
+      return { error: data.mensaje || "No se pudo obtener la solicitud.", solicitud: null };
     }
 
     return { solicitud: data.solicitud, error: null };

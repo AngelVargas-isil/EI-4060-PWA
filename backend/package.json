@@ -1,7 +1,7 @@
 {
-  "name": "pa2-solicitudes-academicas",
+  "name": "ei-solicitudes-academicas-backend",
   "version": "1.0.0",
-  "description": "API REST para la Plataforma de Gestión de Solicitudes Académicas (PA2 - Programación Web II)",
+  "description": "API REST para la Plataforma de Gestión de Solicitudes Académicas (EI - Programación Web II)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

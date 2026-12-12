@@ -1,5 +1,6 @@
 // Crea (o actualiza a rol admin) un usuario administrador usando los datos del .env
 // Uso: npm run crear-admin
+require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Usuario = require('../models/usuarioModel');

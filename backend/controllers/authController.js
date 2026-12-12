@@ -21,11 +21,24 @@ const datosPublicos = (usuario) => ({
 //POST /auth/register
 exports.registrar = async (req, res, next) => {
     try {
-        const { nombre, email, password } = req.body;
+        const { nombre, email, password } = req.body || {};
+        if (!nombre?.trim() || !email?.trim() || !password) {
+            return res.status(400).json({ mensaje: 'Nombre, email y contraseña son obligatorios' });
+        }
+        if (nombre.trim().length > 100) {
+            return res.status(400).json({ mensaje: 'El nombre no puede superar 100 caracteres' });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 6 caracteres' });
+        }
 
         // El rol NO se toma del body: todo registro público es "estudiante".
         // Los administradores se crean con el script "npm run crear-admin".
-        const usuario = await Usuario.create({ nombre, email, password });
+        const usuario = await Usuario.create({
+            nombre: nombre.trim(),
+            email: email.trim().toLowerCase(),
+            password
+        });
 
         res.status(201).json({
             mensaje: 'Usuario registrado correctamente',

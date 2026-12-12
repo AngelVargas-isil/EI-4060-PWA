@@ -97,7 +97,7 @@ exports.actualizarSolicitud = async (req, res, next) => {
 
         solicitud.curso = curso;
         solicitud.descripcion = descripcion;
-        if(esAdmin(req)) solicitud.estado = estado ?? 'Pendiente';
+        if(esAdmin(req) && estado !== undefined) solicitud.estado = estado;
 
         await solicitud.save(); // save() ejecuta las validaciones del modelo
         res.status(200).json({mensaje: 'Solicitud actualizada correctamente', solicitud})

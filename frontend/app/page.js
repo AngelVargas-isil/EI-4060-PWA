@@ -8,9 +8,8 @@ export default function Home() {
         <h2>PA4 | Gestión Académica</h2>
         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
           <span>Next.js</span>
-          <Link href="/login" style={{ color: "white" }}>
-            <span>Iniciar sesión</span>
-          </Link>
+          <Link href="/login" style={{ color: "white" }}>Iniciar sesión</Link>
+          <Link href="/registro" style={{ color: "white" }}>Registrarme</Link>
         </div>
       </nav>
 

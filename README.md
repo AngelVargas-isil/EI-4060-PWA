@@ -8,7 +8,7 @@
 | Nombre completo | Rol | Participación |
 |---|---|---|
 | Angel Jesús Vargas Manrique | Despliegue | Actividad 1: despliegue full-stack en Vercel, Render y MongoDB Atlas |
-| | Integración | Actividad 2: integración end-to-end y configuración remota |
+| Roy Giovanni Quiroz Morales | Integración | Actividad 2: integración end-to-end y configuración remota |
 | | Seguridad | Actividad 3: HTTPS/SSL, XSS, CSRF y Helmet.js |
 | | Auditoría | Actividad 4: Lighthouse, pruebas y conclusiones |
 
@@ -106,9 +106,49 @@ Las plantillas sin valores están en `backend/.env.example` y `frontend/.env.exa
 - **El backend se llamaba `pa2-solicitudes-academicas`.** El `package.json` venía de la PA2, porque la PA4 reutilizó ese backend. Lo renombré a `ei-solicitudes-academicas-backend`.
 - **Primera petición lenta.** La instancia gratuita de Render se apaga tras unos minutos sin uso y tarda alrededor de 50 segundos en responder la primera vez. Antes de revisar la aplicación conviene abrir la URL del backend para despertarlo.
 
-### Actividad 2: Integración funcional y configuración remota
+### Actividad 2: Integración end-to-end y configuración remota
 
-**Responsable:**
+**Responsable:** Integración - Roy Quiroz
+
+#### Flujo integrado
+
+1. El usuario se registra desde `/registro`. El frontend llama al Route Handler de Next (`/api/auth/register`), que reenvía los datos a Render (`POST /auth/register`).
+2. Express valida los campos, asigna exclusivamente el rol `estudiante`, cifra la contraseña con bcrypt y persiste el usuario en Atlas. Devuelve JWT al Route Handler; Next lo guarda como cookie `HttpOnly`.
+3. El login sigue el patrón equivalente por `/api/auth/login`. El JWT no se entrega al JavaScript del navegador.
+4. Las páginas protegidas verifican la cookie y consultan `/auth/perfil`. La página `/solicitudes` redirige a `/login` cuando falta una sesión válida.
+5. Las operaciones del navegador se envían a Route Handlers same-origin `/api/solicitudes`. Next lee la cookie y reenvía a Render el token mediante `Authorization: Bearer`; Express aplica autenticación y reglas de rol/propiedad.
+6. Los datos se guardan en MongoDB Atlas. No se usa una cookie compartida entre Vercel y Render ni CORS con credenciales: el navegador se comunica con el mismo origen Vercel y el servidor Next realiza la llamada remota.
+
+#### Matriz de permisos
+
+| Operación | Estudiante | Administrador |
+|---|---|---|
+| Listar solicitudes | Solo propias | Todas |
+| Crear solicitud | Sí, a su nombre | Sí |
+| Consultar por ID | Solo propia | Cualquiera |
+| Editar curso/descripción | Solo propias y Pendientes | Cualquiera |
+| Cambiar estado | No | Sí |
+| Eliminar | No | Sí |
+
+#### Variables de entorno
+
+- **Render:** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`. `PORT` lo asigna Render. Nunca versionar secretos.
+- **Vercel:** `API_URL=https://ei-4060-backend.onrender.com` (sin `/` final).
+- **Local:** `frontend/.env.local` con `API_URL=http://localhost:3001`; backend con su `.env` basado en `.env.example`.
+
+#### Prueba manual E2E en producción
+
+1. Abrir el backend Render para despertar la instancia gratuita y esperar respuesta JSON.
+2. Abrir Vercel → `/registro`; registrar un usuario de prueba.
+3. En DevTools → Application/Storage → Cookies, comprobar cookie `token`: `HttpOnly`, `Secure` en producción, `SameSite=Lax`, `Path=/`. No copiar ni publicar su valor.
+4. Confirmar redirección a `/solicitudes`; revisar DevTools → Network: `POST /api/auth/register`, `GET /auth/perfil` (servidor Next hacia Render) y `GET /api/solicitudes`. Las llamadas del navegador a endpoints de negocio son same-origin `/api/...`; el salto a Render ocurre server-to-server.
+5. Crear solicitud y verificar respuesta `201`; refrescar listado, abrir MongoDB Atlas → Database → Browse Collections → `solicitudes` y confirmar documento y usuario asociado.
+6. Editar una solicitud Pendiente; confirmar persistencia en Atlas.
+7. Probar con usuario estudiante que PATCH con `estado`, DELETE y acceso a solicitud de otro usuario se rechacen (`403`); comprobar que DELETE administrativo funciona con cuenta admin.
+8. Cerrar sesión y abrir `/solicitudes`: debe redirigir al login. Repetir request sin cookie para comprobar `401`.
+9. En Network conservar capturas de status, método y URL (ocultar cookies, JWT, contraseñas y datos personales). Grabar la secuencia completa.
+
+**Nota de evidencia:** el repositorio contiene las capturas reales de la Actividad 1. Las capturas y grabaciones de producción para esta actividad deben añadirse después de ejecutar la prueba en las cuentas desplegadas; no se simulan ni se presentan como realizadas.
 
 ### Actividad 3: Seguridad de la aplicación desplegada
 
@@ -143,9 +183,54 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-## Evidencias
+## Cómo ejecutar/revisar
 
-Las capturas de cada actividad están en la carpeta [`evidencias/`](evidencias).
+### En la nube
+
+- Frontend: [https://ei-4060-pwa.vercel.app](https://ei-4060-pwa.vercel.app)
+- API Render: [https://ei-4060-backend.onrender.com](https://ei-4060-backend.onrender.com)
+- Base: MongoDB Atlas, cluster `Cluster0`, base `solicitudes_academicas`.
+- Si Render está dormido, visitar primero la URL de la API y esperar a que responda.
+- En Vercel, `API_URL` debe apuntar al backend público de Render. En Render, `CORS_ORIGIN` debe tener el origen Vercel (sin slash final).
+
+### En local
+
+Backend (Node.js 20.9+):
+
+```bash
+cd backend
+cp .env.example .env
+# Completar MONGODB_URI, JWT_SECRET y ADMIN_PASSWORD en .env
+npm install
+npm run crear-admin # solo una vez, si aún no existe el administrador
+npm run dev         # http://localhost:3001
+```
+
+Frontend, en otra terminal:
+
+```bash
+cd frontend
+cp .env.example .env.local
+# En .env.local establecer API_URL=http://localhost:3001
+npm install
+npm run dev         # http://localhost:3000
+```
+
+No subir `.env`, `.env.local`, tokens, cookies, contraseñas ni capturas con secretos al repositorio.
+
+## Evidencias de funcionamiento
+
+Las capturas de cada actividad están en [`evidencias/`](evidencias). Actividad 1 contiene evidencia desplegada; para Actividad 2 agrega capturas/clip obtenidos durante el recorrido E2E descrito arriba. Se recomienda nombrarlas:
+
+- `evidencias/actividad2/01-registro-vercel.png`
+- `evidencias/actividad2/02-cookie-httpOnly.png` (sin mostrar el valor)
+- `evidencias/actividad2/03-network-login-render.png`
+- `evidencias/actividad2/04-post-solicitud.png`
+- `evidencias/actividad2/05-atlas-documento.png`
+- `evidencias/actividad2/06-edicion-persistida.png`
+- `evidencias/actividad2/07-denegacion-permisos.png`
+- `evidencias/actividad2/08-cierre-sesion-ruta-protegida.png`
+- `evidencias/actividad2/e2e-produccion.mp4` (opcional; nunca incluir credenciales o JWT)
 
 **Actividad 1:**
 

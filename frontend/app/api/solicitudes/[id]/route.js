@@ -8,7 +8,7 @@ async function proxy(request, context, method) {
   try {
     const { id } = await context.params;
     const body = ["PUT", "PATCH"].includes(method) ? await request.json() : undefined;
-    const upstream = await fetch(`${process.env.API_URL.replace(/\\/$/, "")}/solicitudes/${encodeURIComponent(id)}`, {
+    const upstream = await fetch(`${process.env.API_URL.replace(/\/+$/, "")}/solicitudes/${encodeURIComponent(id)}`, {
       method, headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}), cache: "no-store"
     });

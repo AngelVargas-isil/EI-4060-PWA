@@ -11,6 +11,9 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Confiar en el proxy inverso de Render
+app.set('trust proxy', 1);
+
 // Seguridad: cabeceras HTTP seguras
 app.use(helmet());
 
@@ -26,7 +29,7 @@ app.use(cors({
 }));
 
 // Middleware para interpretar solicitudes JSON
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 app.use(logger);
 
 // Ruta principal

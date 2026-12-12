@@ -7,7 +7,7 @@ async function proxy(request, method) {
   if (!token) return NextResponse.json({ mensaje: "Sesión requerida" }, { status: 401 });
   try {
     const body = method === "POST" ? await request.json() : undefined;
-    const upstream = await fetch(`${process.env.API_URL.replace(/\\/$/, "")}/solicitudes`, {
+    const upstream = await fetch(`${process.env.API_URL.replace(/\/+$/, "")}/solicitudes`, {
       method, headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}), cache: "no-store"
     });

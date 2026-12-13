@@ -337,6 +337,20 @@ Las capturas de cada actividad están en [`evidencias/`](https://github.com/Ange
 | `CORS_ORIGIN` actualizado en Render            | Origen `https://ei-4060-pwa.vercel.app`                                 | [09-render-cors-actualizado.png](https://github.com/AngelVargas-isil/EI-4060-PWA/blob/main/evidencias/actividad1/09-render-cors-actualizado.png)           |
 | `/solicitudes` en Vercel con sesión iniciada   | Listado obtenido por SSR desde Render y Atlas                           | [10-vercel-solicitudes-ssr.png](https://github.com/AngelVargas-isil/EI-4060-PWA/blob/main/evidencias/actividad1/10-vercel-solicitudes-ssr.png)             |
 
+**Actividad 2 — Integración E2E:**
+
+| **Prueba/evidencia** | **Captura** |
+|---|---|
+| Registro en Vercel | [01-registro](evidencias/actividad2/01-vercel-registro.png) |
+| Network del registro | [02-network-register](evidencias/actividad2/02-network-register.png) |
+| Vista de solicitudes | [03-vercel-solicitudes](evidencias/actividad2/03-vercel-solicitudes.png) |
+| Crear solicitud | [04-crear-solicitudes](evidencias/actividad2/04-crear-solicitudes.png) |
+| Network de creación | [05-network-create](evidencias/actividad2/05-network-create.png) |
+| Persistencia de usuario en Atlas | [06-atlas-usuario](evidencias/actividad2/06-atlas-usuario.png) |
+| Persistencia de solicitud en Atlas | [07-atlas-solicitudes](evidencias/actividad2/07-atlas-solicitudes.png) |
+| Edición de solicitud | [08-editar-solicitud](evidencias/actividad2/08-editar-solicitud.png) |
+| Network de actualización | [09-network-update](evidencias/actividad2/09-network-update.png) |
+
 **Actividad 3:**
 
 | **Prueba**                                   | **Resultado esperado**                                                          | **Evidencia**                                                                                                                                            |
@@ -359,6 +373,8 @@ Las capturas de cada actividad están en [`evidencias/`](https://github.com/Ange
 ## Conclusiones
 
 **Actividad 1:** separar la aplicación en tres servicios en la nube permitió revisar cada componente por su cuenta y comprobar que se comunican solo a través de configuración: la URL de Atlas vive en Render y la URL de Render vive en Vercel, sin cambiar código entre local y producción. Los problemas del despliegue no estuvieron en el código, sino en el entorno (DNS, directorio raíz, puertos y orígenes), lo que muestra por qué las variables de entorno y la documentación de la configuración son parte de la solución.
+
+**Actividad 2:** La integración de Next.js en Vercel, la API Express en Render y MongoDB Atlas permitió validar el recorrido de datos de extremo a extremo: las operaciones iniciadas desde la interfaz se procesan a través de los Route Handlers, llegan al backend y quedan persistidas en la base remota. Las capturas de Network y de Atlas complementan la evidencia visual de registro, creación y actualización, mostrando tanto la interacción con los servicios como el resultado almacenado. Esta actividad también permitió distinguir las solicitudes visibles en el navegador (`/api/...`, same-origin) de las llamadas servidor-a-servidor que Next realiza hacia Render. Para cerrar la validación integral, quedan como comprobaciones separadas documentar login, atributos de cookie en producción, logout y pruebas negativas de autorización/rutas protegidas, sin exponer tokens ni datos sensibles.
 
 **Actividad 3:** La implementación y verificación de las medidas de seguridad permitió fortalecer la protección de la Plataforma de Gestión de Solicitudes Académicas. Mediante las pruebas realizadas se comprobó el funcionamiento de HTTPS/SSL, las cabeceras de seguridad de Helmet.js y los controles frente a solicitudes no autorizadas y ataques XSS. Asimismo, la configuración de cookies HttpOnly contribuyó a proteger las sesiones de usuario. Estas verificaciones permitieron identificar la importancia de aplicar controles de seguridad durante el desarrollo y despliegue de aplicaciones web.
 

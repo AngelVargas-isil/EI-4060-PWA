@@ -7,7 +7,7 @@ export async function POST(request) {
     if (!nombre?.trim() || !email?.trim() || !password) return NextResponse.json({ mensaje: "Nombre, correo y contraseña son obligatorios" }, { status: 400 });
     if (password.length < 6) return NextResponse.json({ mensaje: "La contraseña debe tener al menos 6 caracteres" }, { status: 400 });
     if (!process.env.API_URL) throw new Error("Falta configurar API_URL");
-    const upstream = await fetch(`${process.env.API_URL.replace(/\\/$/, "")}/auth/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre: nombre.trim(), email: email.trim().toLowerCase(), password }), cache: "no-store" });
+    const upstream = await fetch(`${process.env.API_URL.replace(/\/+$/, "")}/auth/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre: nombre.trim(), email: email.trim().toLowerCase(), password }), cache: "no-store" });
     const data = await upstream.json();
     if (!upstream.ok) return NextResponse.json({ mensaje: data.mensaje || data.errores?.join(", ") || "No se pudo registrar" }, { status: upstream.status });
     if (!data.token) throw new Error("La API no devolvió un JWT");

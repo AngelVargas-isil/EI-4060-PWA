@@ -9,6 +9,19 @@ export function clearSession(response) {
   return response;
 }
 export function originIsAllowed(request) {
-  const origin = request.headers.get("origin");
-  return !origin || origin === request.nextUrl.origin;
+    const origin = request.headers.get("origin");
+    const expectedOrigin = new URL(request.url).origin;
+    const fetchSite = request.headers.get("sec-fetch-site");
+
+    // Rechazar solicitudes sin origen o de otro dominio.
+    if (!origin || origin !== expectedOrigin) {
+        return false;
+    }
+
+    // Rechazar solicitudes identificadas como cross-site.
+    if (fetchSite && fetchSite !== "same-origin") {
+        return false;
+    }
+
+    return true;
 }

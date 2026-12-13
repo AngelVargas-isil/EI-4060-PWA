@@ -9,7 +9,7 @@
 |---|---|---|
 | Angel Jesús Vargas Manrique | Despliegue | Actividad 1: despliegue full-stack en Vercel, Render y MongoDB Atlas |
 | Roy Giovanni Quiroz Morales | Integración | Actividad 2: integración end-to-end y configuración remota |
-| | Seguridad | Actividad 3: HTTPS/SSL, XSS, CSRF y Helmet.js |
+| Joseph Mathios Labra Espinal | Seguridad | Actividad 3: HTTPS/SSL, XSS, CSRF y Helmet.js |
 | | Auditoría | Actividad 4: Lighthouse, pruebas y conclusiones |
 
 ## Descripción
@@ -152,7 +152,40 @@ Las plantillas sin valores están en `backend/.env.example` y `frontend/.env.exa
 
 ### Actividad 3: Seguridad de la aplicación desplegada
 
-**Responsable:**
+**Responsable:** Joseph Labra
+
+**Cómo lo trabajé**
+
+1. **Verifiqué la redirección HTTPS.** Realicé pruebas utilizando `curl.exe -I` sobre las direcciones HTTP de Render y Vercel para comprobar que ambas plataformas redirijan automáticamente las conexiones hacia HTTPS. Render respondió con el código `301 Moved Permanently`, mientras que Vercel devolvió `308 Permanent Redirect`.
+
+2. **Comprobé los certificados SSL/TLS.** Revisé los certificados digitales de los dominios publicados en Vercel y Render mediante el visualizador de certificados del navegador. En ambos casos se identificó a Google Trust Services como entidad emisora.
+
+3. **Verifiqué las cabeceras de seguridad con Helmet.js.** Ejecuté solicitudes HTTP desde la terminal utilizando `curl.exe -I`, tanto en el backend local como en el backend desplegado en Render. Comprobé la presencia de cabeceras como `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` y las políticas de seguridad entre orígenes.
+
+4. **Realicé una prueba de protección CSRF.** Envié una solicitud POST de prueba al endpoint `/api/auth/login` sin incluir el encabezado `Origin`. El servidor rechazó la petición y devolvió el código `403 Forbidden`, acompañado del mensaje `Origen no permitido`.
+
+5. **Realicé pruebas de vulnerabilidad XSS.** Ingresé contenido de prueba con etiquetas HTML y JavaScript en los campos de curso y descripción de una solicitud, utilizando etiquetas como `<img>` y `<script>`. Posteriormente, revisé el listado y el detalle de la solicitud para comprobar que el contenido no se ejecutara como código.
+
+6. **Verifiqué la protección de la cookie de sesión.** Ingresé a las herramientas de desarrollador del navegador, en la sección Application → Cookies, y comprobé que la cookie `token` tuviera habilitado el atributo `HttpOnly` y configurado `SameSite=Lax`. Esta comprobación se realizó en el entorno local.
+
+**Qué hice y por qué**
+
+- **HTTPS/SSL.** Verifiqué que la comunicación con los servicios publicados se realice mediante conexiones cifradas, evitando el uso de HTTP sin protección y comprobando los certificados digitales de los dominios.
+
+- **Helmet.js.** Revisé las cabeceras HTTP de seguridad para reducir riesgos relacionados con la ejecución de contenido no autorizado, la carga de recursos externos y otros ataques habituales en aplicaciones web.
+
+- **Protección CSRF.** Comprobé que las solicitudes sin un origen permitido sean rechazadas por el servidor, evitando aceptar peticiones que no cumplan la validación de origen configurada.
+
+- **Protección XSS.** Evalué el comportamiento de los campos de entrada frente a contenido HTML y JavaScript potencialmente malicioso, verificando que las etiquetas de prueba no se ejecutaran en la interfaz.
+
+- **Cookies HttpOnly.** Comprobé que el token de autenticación se almacene en una cookie que no pueda ser consultada directamente mediante JavaScript del navegador, reduciendo el riesgo de exposición de la sesión ante ataques XSS.
+
+**Resultados obtenidos**
+
+Las pruebas realizadas permitieron comprobar que los servicios publicados redirigen las conexiones HTTP hacia HTTPS y cuentan con certificados digitales emitidos por Google Trust Services. Asimismo, se verificó la presencia de cabeceras de seguridad en el backend local y en Render.
+
+En las pruebas de seguridad, el servidor rechazó una solicitud sin encabezado `Origin` con una respuesta `403 Forbidden`, mientras que las pruebas XSS permitieron comprobar que las etiquetas ingresadas no se ejecutaron en la interfaz. Finalmente, se verificó que la cookie de sesión presenta el atributo `HttpOnly` habilitado y la configuración `SameSite=Lax`.
+
 
 ### Actividad 4: Auditoría con Lighthouse, evidencias y mejora
 
@@ -247,9 +280,30 @@ Las capturas de cada actividad están en [`evidencias/`](evidencias). Actividad 
 | `CORS_ORIGIN` actualizado en Render | Origen `https://ei-4060-pwa.vercel.app` | [09-render-cors-actualizado.png](evidencias/actividad1/09-render-cors-actualizado.png) |
 | `/solicitudes` en Vercel con sesión iniciada | Listado obtenido por SSR desde Render y Atlas | [10-vercel-solicitudes-ssr.png](evidencias/actividad1/10-vercel-solicitudes-ssr.png) |
 
+**Actividad 3:**
+
+| Prueba | Resultado esperado | Evidencia |
+|---|---|---|
+| Cabeceras de seguridad en backend local | Verificación de cabeceras HTTP mediante Helmet.js. | [01-helmet-cabeceras-backend.png](evidencias/actividad3/01-helmet-cabeceras-backend.png) |
+| Redirección HTTPS en Render | Respuesta HTTP 301 con redirección hacia HTTPS. | [02-redireccion-https-render.png](evidencias/actividad3/02-redireccion-https-render.png) |
+| Redirección HTTPS en Vercel | Respuesta HTTP 308 con redirección hacia HTTPS. | [03-redireccion-https-vercel.png](evidencias/actividad3/03-redireccion-https-vercel.png) |
+| Cabeceras de seguridad en Render | Verificación de cabeceras HTTP de seguridad en el backend desplegado. | [04-helmet-cabeceras-render.png](evidencias/actividad3/04-helmet-cabeceras-render.png) |
+| Certificado SSL/TLS de Vercel | Certificado digital del dominio Vercel emitido por Google Trust Services. | [05.1-certificado-ssl-vercel.webp](evidencias/actividad3/05.1-certificado-ssl-vercel.webp) |
+| Certificado SSL/TLS de Render | Certificado digital del dominio Render emitido por Google Trust Services. | [05.2-certificado-ssl-render.webp](evidencias/actividad3/05.2-certificado-ssl-render.webp) |
+| Respuesta de inicio de sesión | Respuesta JSON con confirmación de inicio de sesión exitoso. | [06-login-respuesta-exitosa.webp](evidencias/actividad3/06-login-respuesta-exitosa.webp) |
+| Cookie de sesión HttpOnly | Verificación del atributo HttpOnly y SameSite=Lax en la cookie de sesión local. | [14.webp](evidencias/actividad3/14.webp) |
+| Prueba de protección CSRF | Solicitud POST sin encabezado Origin rechazada con HTTP 403. | [08-csrf-origen-no-permitido.png](evidencias/actividad3/08-csrf-origen-no-permitido.png) |
+| Prueba de entrada XSS | Ingreso de contenido de prueba con etiquetas HTML y JavaScript. | [09-xss-prueba-entrada.webp](evidencias/actividad3/09-xss-prueba-entrada.webp) |
+| Resultado de prueba XSS | Visualización del contenido sin ejecutar las etiquetas ingresadas. | [10-xss-resultado-sanitizado.webp](evidencias/actividad3/10-xss-resultado-sanitizado.webp) |
+| Listado de solicitudes posterior a la prueba | Visualización de las solicitudes mediante Server-Side Rendering (SSR). | [11-vercel-listado-solicitudes.webp](evidencias/actividad3/11-vercel-listado-solicitudes.webp) |
+| Detalle de solicitud | Visualización de los datos de una solicitud mediante una ruta dinámica. | [12-vercel-detalle-solicitud.webp](evidencias/actividad3/12-vercel-detalle-solicitud.webp) |
+| Verificación de inicio de sesión en Network | Solicitud POST a `/api/auth/login` con respuesta HTTP 200 OK. | [13-network-login-200.webp](evidencias/actividad3/13-network-login-200.webp) |
+
 ## Conclusiones
 
 **Actividad 1:** separar la aplicación en tres servicios en la nube permitió revisar cada componente por su cuenta y comprobar que se comunican solo a través de configuración: la URL de Atlas vive en Render y la URL de Render vive en Vercel, sin cambiar código entre local y producción. Los problemas del despliegue no estuvieron en el código, sino en el entorno (DNS, directorio raíz, puertos y orígenes), lo que muestra por qué las variables de entorno y la documentación de la configuración son parte de la solución.
+
+**Actividad 3:** La implementación y verificación de las medidas de seguridad permitió fortalecer la protección de la Plataforma de Gestión de Solicitudes Académicas. Mediante las pruebas realizadas se comprobó el funcionamiento de HTTPS/SSL, las cabeceras de seguridad de Helmet.js y los controles frente a solicitudes no autorizadas y ataques XSS. Asimismo, la configuración de cookies HttpOnly contribuyó a proteger las sesiones de usuario. Estas verificaciones permitieron identificar la importancia de aplicar controles de seguridad durante el desarrollo y despliegue de aplicaciones web.
 
 ## Video de exposición
 

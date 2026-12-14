@@ -380,4 +380,4 @@ Las capturas de cada actividad están en [`evidencias/`](https://github.com/Ange
 
 ## Video de exposición
 
-**Video público de YouTube:** [PEGAR AQUÍ EL ENLACE]
+**Video público de YouTube:** https://youtu.be/eUg8tqp35Ec?si=7SIThm8mGkqibbir
